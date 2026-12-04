@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#121316">
+  <meta name="description" content="Gtubn Studio 的组织信息、开源技术与联络方式。">
+  <title>关于 · Gtubn Studio 的网站</title>
+
+  <link rel="preload" href="./assets/fonts/MaterialSymbolsOutlined.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="media/weblogo.png" type="image/png">
+  <link rel="icon" href="media/weblogo.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" sizes="180x180" href="media/weblogo.png">
+  <meta name="apple-mobile-web-app-title" content="Gtubn Studio">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="stylesheet" href="./assets/css/material-symbols.css">
+  <link rel="stylesheet" href="./assets/css/tokens.css">
+  <link rel="stylesheet" href="./assets/css/app.css">
+
+  <script>
+
+    (function () {
+      try {
+        var saved = localStorage.getItem('gs-theme');
+        if (saved !== 'light' && saved !== 'dark') {
+          var m = document.cookie.match(/(?:^|; )theme=(light|dark)/);
+          saved = m ? m[1] : null;
+        }
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        if (theme === 'light') document.documentElement.classList.add('light-mode');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body data-page="about">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="top-app-bar">
+    <div class="app-bar-left">
+      <a class="brand" href="./home.html">
+        <img class="brand-logo" src="media/weblogo.png" alt="" width="28" height="28">
+        <span>Gtubn Studio</span>
+        <span class="brand-page">关于</span>
+      </a>
+    </div>
+    <button class="icon-btn ripple-surface" id="themeToggleBtn" data-theme-toggle aria-label="切换深浅主题">
+      <span class="material-symbols-outlined" id="themeIcon" data-theme-icon aria-hidden="true">light_mode</span>
+    </button>
+  </header>
+
+
+
+  <main class="main-container main-container--narrow" id="main">
+    <div class="about-header">
+      <img src="media/logo.jpeg" alt="Gtubn Studio Logo" class="about-logo">
+      <h1 class="about-title">Gtubn Studio</h1>
+      <p class="about-copyright">© 2026 Gtubn Studio, All Rights Reserved.</p>
+    </div>
+
+    <div class="section-title">
+      <span class="material-symbols-outlined">dns</span>
+      <span>网站基本信息</span>
+    </div>
+    <div class="info-card">
+      <div class="info-item">
+        <span class="info-label">Web 主办：</span> Gtubn Studio 总理部
+      </div>
+      <div class="info-item">
+        <span class="info-label">Web 源代码：</span> Gtubn Studio 技术宣传部
+      </div>
+      <div class="info-item">
+        <span class="info-label">Web 呈现服务：</span> GitHub Pages
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="material-symbols-outlined">code</span>
+      <span>本网站使用的开源技术</span>
+    </div>
+    <div class="project-grid">
+      <div class="project-card ripple-surface">
+        <div class="project-header">
+          <span class="project-name">Material Symbols</span>
+          <span class="project-tag">Apache 2.0</span>
+        </div>
+        <p class="project-desc">提供界面图标，离线本地部署。</p>
+      </div>
+
+      <div class="project-card ripple-surface">
+        <div class="project-header">
+          <span class="project-name">Material Design 3</span>
+          <span class="project-tag">CC BY 4.0</span>
+        </div>
+        <p class="project-desc">提供 UI 规范与交互视觉指导。</p>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="material-symbols-outlined">share</span>
+      <span>关注与频道</span>
+    </div>
+    <div class="social-btn-group">
+      <a href="./turnsite.html?target=https://www.douyin.com/user/MS4wLjABAAAA6nr-DmGgVuEr7MlgEWJX9GgkaFzZDaOBe3FCrgVJ4xZhi5Th--6S2MfE2Wzd7oUe" class="btn btn--tile btn--row ripple-surface">
+        <span class="material-symbols-outlined">smart_display</span>
+        <span class="btn__text">
+          <span class="btn__title">抖音（粤区）</span>
+          <span class="btn__desc">官方账号</span>
+        </span>
+      </a>
+      <a href="./turnsite.html?target=https://space.bilibili.com/3546678657289013" class="btn btn--tile btn--row ripple-surface">
+        <span class="material-symbols-outlined">smart_display</span>
+        <span class="btn__text">
+          <span class="btn__title">哔哩哔哩（粤区）</span>
+          <span class="btn__desc">官方账号</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="section-title">
+      <span class="material-symbols-outlined">group</span>
+      <span>组织成员</span>
+    </div>
+    <div class="members-grid">
+      <div class="member-card ripple-surface">
+        <div class="member-avatar">GL</div>
+        <div class="member-info">
+          <span class="member-name">Gtubn Liang</span>
+          <span class="member-role">组织核心成员</span>
+        </div>
+      </div>
+      <div class="member-card ripple-surface">
+        <div class="member-avatar">J</div>
+        <div class="member-info">
+          <span class="member-name">Jiang</span>
+          <span class="member-role">组织核心成员</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span class="material-symbols-outlined">person_add</span>
+      <span>加入我们</span>
+    </div>
+    <div class="join-card">
+      <div class="join-cantonese">
+        有兴趣就入嚟交流交流、一齐探讨啦！不论你想搞技术定系做内容，只要钟意折腾，Gtubn Studio 都随时欢迎你！
+      </div>
+      <p class="join-desc">
+        我们是一个充满活力且不断探索新技术的组织。如果你对以下方向感兴趣，欢迎联系我们：
+      </p>
+      <ul class="join-roles-list">
+        <li>
+          <span class="material-symbols-outlined">check_circle</span>
+          <span>Web 前端开发与 UI/UX 界面设计</span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined">check_circle</span>
+          <span>开源项目部署、工具维护与资源整理</span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined">check_circle</span>
+          <span>媒体内容创作、视频剪辑与宣发</span>
+        </li>
+      </ul>
+      <div class="join-contact">
+        <span>联络邮箱</span>
+        <a href="mailto:wf1937@outlook.com" class="btn btn--outlined btn--compact ripple-surface">
+          <span class="material-symbols-outlined">mail</span>
+          <span>wf1937@outlook.com</span>
+        </a>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="./assets/js/app.js" defer></script>
+  <nav class="fab-menu" id="fabMenu" aria-label="快捷导航">
+    <a class="fab-menu__item ripple-surface" href="./home.html" data-nav="home">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">home</span>
+      <span>主页</span>
+    </a>
+    <a class="fab-menu__item ripple-surface" href="./sources.html" data-nav="sources">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">folder_open</span>
+      <span>资源中心</span>
+    </a>
+    <a class="fab-menu__item ripple-surface" href="./about.html" data-nav="about">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">info</span>
+      <span>关于</span>
+    </a>
+    <a class="fab-menu__item ripple-surface" href="./styleguide.html" data-nav="styleguide">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">palette</span>
+      <span>设计规范</span>
+    </a>
+  </nav>
+  <button class="menu-fab ripple-surface" id="menuBtn" aria-label="打开快捷导航" aria-haspopup="true" aria-expanded="false" aria-controls="fabMenu">
+    <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+  </button>
+</body>
+</html>
