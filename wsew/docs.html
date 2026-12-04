@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#121316">
+  <meta name="description" content="WSEW（Windows Sub Environment for Web）使用文档：安装运行、添加应用、桌面操作、设置项、架构说明与故障排查。">
+  <title>WSEW 文档 · Gtubn Studio 的网站</title>
+
+  <link rel="preload" href="../assets/fonts/MaterialSymbolsOutlined.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="../media/weblogo.png" type="image/png">
+  <link rel="icon" href="../media/weblogo.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" sizes="180x180" href="../media/weblogo.png">
+  <meta name="apple-mobile-web-app-title" content="Gtubn Studio">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="stylesheet" href="../assets/css/material-symbols.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/app.css">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('gs-theme');
+        if (saved !== 'light' && saved !== 'dark') {
+          var m = document.cookie.match(/(?:^|; )theme=(light|dark)/);
+          saved = m ? m[1] : null;
+        }
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        if (theme === 'light') document.documentElement.classList.add('light-mode');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    .doc-layout {
+      display: grid;
+      gap: var(--space-5);
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 960px) {
+      .doc-layout {
+        grid-template-columns: 232px minmax(0, 1fr);
+        align-items: start;
+      }
+    }
+
+    /* 侧边目录 */
+    .doc-toc {
+      position: sticky;
+      top: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: var(--space-2);
+      border-radius: var(--md-shape-corner-large);
+      background-color: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .doc-toc__title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      font-size: var(--md-sys-typescale-label-large-size);
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .doc-toc a {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--md-shape-corner-medium);
+      font-size: var(--md-sys-typescale-body-medium-size);
+      color: var(--md-sys-color-on-surface-variant);
+      text-decoration: none;
+      border-left: 3px solid transparent;
+    }
+
+    .doc-toc a .material-symbols-outlined {
+      font-size: 18px;
+      opacity: 0;
+      transition: opacity var(--md-duration-short4) var(--md-easing-standard);
+    }
+
+    .doc-toc a:hover {
+      background-color: var(--state-on-surface-hover);
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .doc-toc a.active {
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      border-left-color: var(--md-sys-color-primary);
+      font-weight: 600;
+    }
+
+    .doc-toc a.active .material-symbols-outlined { opacity: 1; }
+
+    .doc-content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      min-width: 0;
+    }
+
+    /* 章节 */
+    .doc-section {
+      scroll-margin-top: var(--space-4);
+      padding: var(--space-5);
+      border-radius: var(--md-shape-corner-large);
+      background-color: var(--md-sys-color-surface-container);
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .doc-section__head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .doc-section__badge {
+      display: grid;
+      place-items: center;
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--md-shape-corner-full);
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .doc-section__badge .material-symbols-outlined { font-size: 22px; }
+
+    .doc-section h2 {
+      margin: 0;
+      font-size: var(--md-sys-typescale-title-large-size);
+      line-height: var(--md-sys-typescale-title-large-line);
+      font-weight: 600;
+    }
+
+    .doc-section p {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      line-height: 1.75;
+    }
+
+    .doc-section ul,
+    .doc-section ol {
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      color: var(--md-sys-color-on-surface-variant);
+      line-height: 1.7;
+    }
+
+    .doc-section ul li,
+    .doc-section ol li {
+      gap: var(--space-2);
+    }
+
+    .doc-section ul li {
+      list-style: none;
+      padding-left: var(--space-4);
+      position: relative;
+    }
+
+    .doc-section ul li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: var(--md-shape-corner-full);
+      background-color: var(--md-sys-color-primary);
+    }
+
+    .doc-section ol {
+      counter-reset: doc-step;
+      list-style: none;
+    }
+
+    .doc-section ol li {
+      counter-increment: doc-step;
+      padding-left: var(--space-7);
+      position: relative;
+    }
+
+    .doc-section ol li::before {
+      content: counter(doc-step);
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--md-shape-corner-full);
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-size: var(--md-sys-typescale-label-medium-size);
+      font-weight: 600;
+    }
+
+    .doc-section strong {
+      color: var(--md-sys-color-on-surface);
+    }
+
+    /* 信息卡片（嵌套于章节内） */
+    .doc-card {
+      padding: var(--space-4);
+      border-radius: var(--md-shape-corner-large);
+      background-color: var(--md-sys-color-surface-container-high);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .doc-grid {
+      display: grid;
+      gap: var(--space-3);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    }
+
+    .doc-stat {
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--md-shape-corner-large);
+      background-color: var(--md-sys-color-surface-container-highest);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .doc-stat__label {
+      font-size: var(--md-sys-typescale-label-medium-size);
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .doc-stat__value {
+      font-size: var(--md-sys-typescale-title-small-size);
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface);
+    }
+
+    pre.doc-code {
+      margin: 0;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--md-shape-corner-medium);
+      background-color: var(--md-sys-color-surface-container-highest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      font-family: var(--md-font-family-mono);
+      font-size: var(--md-sys-typescale-body-medium-size);
+      line-height: 1.6;
+      overflow-x: auto;
+      color: var(--md-sys-color-on-surface);
+    }
+
+    code.doc-inline {
+      padding: 1px 6px;
+      border-radius: var(--md-shape-corner-small);
+      background-color: var(--md-sys-color-surface-container-highest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      font-family: var(--md-font-family-mono);
+      font-size: var(--md-sys-typescale-body-medium-size);
+      color: var(--md-sys-color-on-surface);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      vertical-align: baseline;
+    }
+
+    .doc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-top: var(--space-1);
+    }
+
+    .doc-back {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    @media (max-width: 600px) {
+      .doc-section { padding: var(--space-4); }
+      .doc-toc { position: static; }
+    }
+  </style>
+</head>
+<body data-page="sources">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="top-app-bar">
+    <div class="app-bar-left">
+      <a class="brand" href="../home.html">
+        <img class="brand-logo" src="../media/weblogo.png" alt="" width="28" height="28">
+        <span>Gtubn Studio</span>
+        <span class="brand-page">WSEW 文档</span>
+      </a>
+    </div>
+    <button class="icon-btn ripple-surface" id="themeToggleBtn" data-theme-toggle aria-label="切换深浅主题">
+      <span class="material-symbols-outlined" id="themeIcon" data-theme-icon aria-hidden="true">light_mode</span>
+    </button>
+  </header>
+
+  <main class="main-container" id="main">
+    <section class="hero-section">
+      <h1 class="hero-title">WSEW 文档</h1>
+      <p class="hero-subtitle">Windows Sub Environment for Web —— 基于 Electron 的网页桌面子环境使用指南。</p>
+      <div class="doc-actions">
+        <a class="btn btn--tonal btn--compact ripple-surface doc-back" href="../sources.html">
+          <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+          <span>返回资源中心</span>
+        </a>
+        <a class="btn btn--outlined btn--compact ripple-surface" href="../turnsite.html?target=https://github.com/GtubnStudio/Windows-Sub-Environment-for-Web" target="_blank" rel="noopener noreferrer">
+          <span class="material-symbols-outlined" style="font-size: 18px;">code</span>
+          <span>GitHub 仓库</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="doc-layout">
+      <nav class="doc-toc" aria-label="文档目录">
+        <span class="doc-toc__title">
+          <span class="material-symbols-outlined" style="font-size:18px;">menu_book</span>
+          目录
+        </span>
+        <a href="#overview"><span class="material-symbols-outlined">chevron_right</span>项目概览</a>
+        <a href="#requirements"><span class="material-symbols-outlined">chevron_right</span>运行环境</a>
+        <a href="#run"><span class="material-symbols-outlined">chevron_right</span>安装与运行</a>
+        <a href="#add-app"><span class="material-symbols-outlined">chevron_right</span>添加应用</a>
+        <a href="#launcher"><span class="material-symbols-outlined">chevron_right</span>桌面与启动器</a>
+        <a href="#windows"><span class="material-symbols-outlined">chevron_right</span>应用窗口</a>
+        <a href="#settings"><span class="material-symbols-outlined">chevron_right</span>设置项</a>
+        <a href="#architecture"><span class="material-symbols-outlined">chevron_right</span>架构说明</a>
+        <a href="#troubleshooting"><span class="material-symbols-outlined">chevron_right</span>故障排查</a>
+        <a href="#license"><span class="material-symbols-outlined">chevron_right</span>许可协议</a>
+      </nav>
+
+      <div class="doc-content">
+
+        <section class="doc-section" id="overview">
+          <div class="doc-section__head">
+            <span class="doc-section__badge"><span class="material-symbols-outlined">info</span></span>
+            <h2>项目概览</h2>
+          </div>
+          <p>WSEW（Windows Sub Environment for Web）是一个桌面外壳：你添加的每个网页应用都在独立的 Windows 窗口中运行，由单一 Electron 内核承载，并为每个应用隔离独立的浏览器会话。</p>
+          <div class="doc-grid">
+            <div class="doc-stat">
+              <div class="doc-stat__label">内核</div>
+              <div class="doc-stat__value">Electron</div>
+            </div>
+            <div class="doc-stat">
+              <div class="doc-stat__label">系统</div>
+              <div class="doc-stat__value">Windows 10 / 11</div>
+            </div>
+            <div class="doc-stat">
+              <div class="doc-stat__label">许可证</div>
+              <div class="doc-stat__value">Apache License 2.0</div>
+            </div>
+          </div>
+          <ul>
+            <li><strong>启动器桌面</strong>：开始时打开的桌面，左上角为时间块，顶栏含搜索应用与更多菜单，应用图标可自由拖动并保存位置，双击打开。</li>
+            <li><strong>更多菜单</strong>：添加网页应用、PWA 管理器、设置、整理图标、退出。</li>
+            <li><strong>PWA 管理器</strong>：按网址添加应用，可搜索、排序、打开、重命名、更换图标或起始地址、清除单个应用数据或移除。</li>
+            <li><strong>系统应用</strong>：启动器、PWA 管理器、设置、任务管理器与示例域名均为普通库条目，可像应用一样拖动；本地外壳窗口仅支持打开，不可重命名、清数据或移除。</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="requirements">
+          <div class="doc-section__head">
+            <span class="doc-section__badge"><span class="material-symbols-outlined">memory</span></span>
+            <h2>运行环境</h2>
+          </div>
+          <div class="doc-card">
+            <ul>
+              <li>Windows 10 或 Windows 11（64 位）。</li>
+              <li>运行时无需系统安装 Node.js、npm 或 Electron；如需重新安装依赖或运行 <code class="doc-inline">package.json</code> 中的脚本，才需要 Node.js 22 与 npm。</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="doc-section" id="run">
+          <div class="doc-section__head">
+            <span class="doc-section__badge"><span class="material-symbols-outlined">play_arrow</span></span>
+            <h2>安装与运行</h2>
+          </div>
+          <p>WSEW 自包含运行：使用打包在 <code class="doc-inline">node_modules\electron\dist</code> 内的 Electron 运行时，状态、缓存与各应用会话保存在项目自身的 <code class="doc-inline">data</code> 目录，不依赖系统级 Electron 或 Node。整体复制或移动文件夹即可带走全部数据。</p>
+          <p>直接通过批处理启动（不要求 npm 或 Node 在环境变量中）：</p>
+          <pre class="doc-code">WSEW.bat</pre>
+          <p>开发模式下也可使用 npm 脚本：</p>
+          <pre class="doc-code">cd WSEW
+npm start</pre>
+          <p>首次运行 <code class="doc-inline">npm install</code> 会下载 Electron 运行时（约 100 MB）；应用就绪后桌面窗口出现。<code class="doc-inline">npm run check</code> 可对所有脚本做语法检查。</p>
+        </section>
+
+        <section class="doc-section" id="add-app">
+          <div class="doc-section__head">
+            <span class="doc-section__badge"><span class="material-symbols-outlined">add_circle</span></span>
+            <h2>添加应用</h2>
+          </div>
+          <ol>
+            <li>在桌面点击<strong>添加网页应用</strong>，或从<strong>更多</strong>菜单打开 <strong>PWA 管理器</strong>。</li>
+            <li>粘贴网址，例如 <code class="doc-inline">https://www.example.com</code>。</li>
+            <li>点击<strong>添加应用</strong>。WSEW 会抓取页面、跟随 meta-refresh 重定向、查找 <code class="doc-inline">&lt;link rel="manifest"&gt;</code>，并保存清单中的名称、图标与主题色；无清单时回退到页面标题与 <code class="doc-inline">/favicon.ico</code>。</li>
+            <li>新应用随即打开，图标出现在桌面上。</li>
+          </ol>
+          <p>每个应用都会获得一个永久不变的 UUID；库内名称需全局唯一（不区分大小写），<code class="doc-inline">Launcher</code>、<code class="doc-inline">Desktop</code>、<code class="doc-inline">PWA Manager</code>、<code class="doc-inline">Settings</code>、<code class="doc-inline">Example Domain</code> 与 <code class="doc-inline">WSEW</code> 为保留名称，占用时会提示冲突。</p>
+        </section>
+
+        <section class="doc-section" id="launcher">
+          <div class="doc-section__head">
+            <span class="doc-section__badge"><span class="material-symbols-outlined">desktop_windows</span></span>
+            <h2>桌面与启动器</h2>
+          </div>
+          <ul>
+            <li><strong>拖动</strong>图标移动位置，松开后位置即被保存。</li>
+            <li><strong>双击</strong>图标打开应用。</li>
+            <li><strong>右键图标</strong>：打开、清除应用数据、移除应用。</li>
+            <li><strong>右键桌面</strong>：添加网页应用、整理图标、设置。</li>
+            <li><strong>搜索应用</strong>：输入时按名称或地址过滤桌面。</li>
+            <li>图标上的绿色圆点表示该应用窗口当前处于打开状态。</li>
+            <li>图标块、时间块与搜索栏跟随<strong>个性化 → 启动器透明度</strong>；图标大小、显示应用标签、显示运行圆点、时钟 24/12 小时均可调整。</li>
+            <li>壁纸支持静态图片或循环视频，可调节壁纸变暗程度；所选壁纸都会复制到 <code class="doc-inline">data/wallpapers</code>，删除原图后仍随 WSEW 保留。</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="windows">
+          <div class="doc-section__head">
+            <span class="doc-section__badge"><span class="material-symbols-outlined">window</span></span>
+            <h2>应用窗口</h2>
+          </div>
+          <p>每个应用在无边框窗口中打开，带一条精简标题栏：前进、后退、起始页、刷新、缩小/重置/放大、全屏、开发者工具；页面就绪前显示居中的启动画面（图标 + 名称）。</p>
+          <ul>
+            <li><strong>前进 / 后退</strong>驱动页面自身历史，可撤销站内导航。</li>
+            <li><strong>缩放</strong>在 50%–200% 之间步进，点击百分比可重置。</li>
+            <li><strong>全屏</strong>隐藏标题栏；按 <strong>Esc</strong> 或 <strong>F11</strong> 退出，普通窗口下按 <strong>F11</strong> 也可进入全屏。</li>
+            <li><strong>F12</strong> 为当前聚焦窗口打开 DevTools；DevTools 在独立的 WSEW 窗口中打开，标题栏带 WSEW 图标。</li>
+            <li><strong>私密窗口</strong>：右键桌面图标选择私密打开，或在 PWA 管理器用私密按钮打开一次性地址；窗口不加入库，会话使用 <code class="doc-inline">temp:</code> 分区，关闭后 Cookie 与登录态丢弃，标题栏显示私密徽标。</li>
+            <li>运行中的应用窗口标题与图标跟随所打开页面并随页面变化；桌面名称保持你为应用取的名字，桌面图标默认跟随页面 favicon，手动指定图标后则不再跟随。</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="settings">
+          <div class="doc-section__head">
+            <span class="doc-section__badge"><span class="material-symbols-outlined">settings</span></span>
+            <h2>设置项</h2>
+          </div>
+          <p>设置为 Windows 11 风格窗口：左侧栏按页列出，右侧打开单页。主要分组如下：</p>
+          <ul>
+            <li><strong>个性化</strong>：主题、强调色、图标大小、显示标签、运行圆点、时钟格式、启动器透明度、壁纸（静态/视频、变暗、视频动态、壁纸文件夹、循环壁纸、重置外观）。</li>
+            <li><strong>PWA 应用</strong>：库数量、新应用是否隔离分区、网页通知开关、跳转 PWA 管理器。</li>
+            <li><strong>数据</strong>：Chromium / Electron / Node 存放目录、已用空间与刷新、清除缓存（保留登录态）、清除全部应用数据并退出、清除单个应用数据、重置库。</li>
+            <li><strong>启动</strong>：登录时自启动。</li>
+            <li><strong>开发者</strong>：为当前窗口打开 DevTools、关闭所有 DevTools 窗口、重载窗口、复制诊断信息、调试接口卡片（远程调试端口、调试目标列表、<code class="doc-inline">window.wsew</code> 桥接 API、外壳与应用窗口日志缓冲）。</li>
+            <li><strong>关于</strong>：Logo、全称、Chromium / Electron / Node / 构建版本、发布方与许可证、重新打开 WSEW 指南、项目卡片（许可证、仓库与 Gtubn Studio 站点）。</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="architecture">
+          <div class="doc-section__head">
+            <span class="doc-section__badge"><span class="material-symbols-outlined">hub</span></span>
+            <h2>架构说明</h2>
+          </div>
+          <p>单一主进程负责全部逻辑：</p>
+          <div class="doc-card">
+            <div class="doc-grid">
+              <div class="doc-stat">
+                <div class="doc-stat__label">主进程</div>
+                <div class="doc-stat__value">main.js</div>
+              </div>
+              <div class="doc-stat">
+                <div class="doc-stat__label">桥接</div>
+                <div class="doc-stat__value">preload.js</div>
+              </div>
+              <div class="doc-stat">
+                <div class="doc-stat__label">启动器</div>
+                <div class="doc-stat__value">renderer/launcher</div>
+              </div>
+              <div class="doc-stat">
+                <div class="doc-stat__label">管理器</div>
+                <div class="doc-stat__value">renderer/manager</div>
+              </div>
+              <div class="doc-stat">
+                <div class="doc-stat__label">设置</div>
+                <div class="doc-stat__value">renderer/settings</div>
+              </div>
+              <div class="doc-stat">
+                <div class="doc-stat__label">任务管理器</div>
+                <div class="doc-stat__value">renderer/tasks</div>
+              </div>
+            </div>
+          </div>
+          <p>每个应用窗口是一个 <code class="doc-inline">BrowserWindow</code>，页面为本地外壳 <code class="doc-inline">renderer/pwa.html</code>；网页应用加载到标题栏下方的子视图中，使用持久分区：</p>
+          <ul>
+            <li><code class="doc-inline">persist:wsew-&lt;app id&gt;</code>：每应用独立会话。</li>
+            <li><code class="doc-inline">persist:wsew-shared</code>：关闭隔离时使用的共享会话。</li>
+            <li><code class="doc-inline">temp:&lt;app id&gt;</code>：私密窗口一次性会话，关闭即丢弃。</li>
+          </ul>
+          <p>窗口尺寸、应用库、设置与每个桌面图标的坐标都写入项目 <code class="doc-inline">data</code> 目录下的 <code class="doc-inline">wsew.json</code>。首次在空 <code class="doc-inline">data</code> 目录启动时，会一次性复制旧的 <code class="doc-inline">%APPDATA%\WSEW\wsew.json</code>，以保留原有应用与图标位置；网页会话（Cookie、登录态）则重新开始。</p>
+        </section>
+
+        <section class="doc-section" id="troubleshooting">
+          <div class="doc-section__head">
+            <span class="doc-section__badge"><span class="material-symbols-outlined">build_circle</span></span>
+            <h2>故障排查</h2>
+          </div>
+          <div class="doc-card">
+            <ul>
+              <li><strong>应用窗口空白</strong>：加载失败时启动画面会保留错误文本与「重试」按钮，请检查网址与网络。</li>
+              <li><strong>图标缺失</strong>：部分清单指向 SVG 或相对路径图标；图片加载失败时回退为字母方块。</li>
+              <li><strong>登录态过期</strong>：打开设置按「清除缓存」清理 HTTP/GPU 缓存；右键应用图标选择「清除应用数据」清理该应用的 Cookie 与存储；或移除后重新添加。</li>
+              <li><strong>开发模式下的登录自启动</strong>：未打包运行时 Windows 注册的是 <code class="doc-inline">electron.exe</code>，该设置在打包后才有实际意义。</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="doc-section" id="license">
+          <div class="doc-section__head">
+            <span class="doc-section__badge"><span class="material-symbols-outlined">gavel</span></span>
+            <h2>许可协议</h2>
+          </div>
+          <p>WSEW 依据 <strong>Apache License 2.0</strong> 发布。许可证覆盖作者所写源代码，不包含随附的第三方库：Electron 与 Node.js 为 MIT，Chromium 为 BSD 3-Clause，其余开源许可证依各自条款。</p>
+          <div class="doc-actions">
+            <a class="btn btn--tonal btn--compact ripple-surface" href="../turnsite.html?target=https://github.com/GtubnStudio/Windows-Sub-Environment-for-Web" target="_blank" rel="noopener noreferrer">
+              <span class="material-symbols-outlined" style="font-size: 18px;">code</span>
+              <span>项目仓库</span>
+            </a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/js/app.js" defer></script>
+  <script>
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll('.doc-toc a'));
+      var sections = links.map(function (link) {
+        return document.querySelector(link.getAttribute('href'));
+      });
+
+      function setActive(id) {
+        links.forEach(function (link) {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+        });
+      }
+
+      if (!('IntersectionObserver' in window)) return;
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+      sections.forEach(function (section) {
+        if (section) observer.observe(section);
+      });
+    })();
+  </script>
+  <nav class="fab-menu" id="fabMenu" aria-label="快捷导航">
+    <a class="fab-menu__item ripple-surface" href="../home.html" data-nav="home">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">home</span>
+      <span>主页</span>
+    </a>
+    <a class="fab-menu__item ripple-surface" href="../sources.html" data-nav="sources">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">folder_open</span>
+      <span>资源中心</span>
+    </a>
+    <a class="fab-menu__item ripple-surface" href="../about.html" data-nav="about">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">info</span>
+      <span>关于</span>
+    </a>
+    <a class="fab-menu__item ripple-surface" href="../styleguide.html" data-nav="styleguide">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">palette</span>
+      <span>设计规范</span>
+    </a>
+  </nav>
+  <button class="menu-fab ripple-surface" id="menuBtn" aria-label="打开快捷导航" aria-haspopup="true" aria-expanded="false" aria-controls="fabMenu">
+    <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+  </button>
+</body>
+</html>
