@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#121316">
+  <meta name="description" content="Chieh-qua Lab 是 Gtubn Studio 属下的开发小组。">
+  <title>Chieh-qua Lab</title>
+
+  <link rel="preload" href="../assets/fonts/MaterialSymbolsOutlined.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="./media/lab-logo.png" type="image/png">
+  <link rel="icon" href="./media/lab-logo.png" type="image/png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./media/lab-logo.png">
+  <meta name="apple-mobile-web-app-title" content="Chieh-qua Lab">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="stylesheet" href="../assets/css/material-symbols.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="./assets/css/lab-tokens.css">
+  <link rel="stylesheet" href="../assets/css/app.css">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('gs-theme');
+        if (saved !== 'light' && saved !== 'dark') {
+          var m = document.cookie.match(/(?:^|; )theme=(light|dark)/);
+          saved = m ? m[1] : null;
+        }
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        if (theme === 'light') document.documentElement.classList.add('light-mode');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body data-page="lab">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="top-app-bar">
+    <div class="app-bar-left">
+      <a class="brand" href="./home.html">
+        <img class="brand-logo" src="./media/lab-logo.png" alt="" width="28" height="28">
+        <span>Chieh-qua Lab</span>
+      </a>
+    </div>
+    <button class="icon-btn ripple-surface" id="themeToggleBtn" data-theme-toggle aria-label="切换深浅主题">
+      <span class="material-symbols-outlined" id="themeIcon" data-theme-icon aria-hidden="true">light_mode</span>
+    </button>
+  </header>
+
+  <main class="main-container" id="main">
+    <section class="hero-section">
+      <h1 class="hero-title">Chieh-qua Lab</h1>
+      <p class="hero-subtitle">Gtubn Studio 属下的开发小组。</p>
+    </section>
+
+    <section aria-label="WSEW 项目">
+      <div id="labProjectList"></div>
+    </section>
+
+  </main>
+
+  <script src="../assets/js/app.js" defer></script>
+  <script src="./assets/js/lab-projects.js" defer></script>
+
+  <nav class="fab-menu" id="fabMenu" aria-label="快捷导航">
+    <a class="fab-menu__item ripple-surface" href="./home.html" data-nav="lab">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">science</span>
+      <span>主页</span>
+    </a>
+    <a class="fab-menu__item ripple-surface" href="../home.html" data-nav="home">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">home</span>
+      <span>Gtubn Studio</span>
+    </a>
+    <a class="fab-menu__item ripple-surface" href="./about.html" data-nav="about">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">info</span>
+      <span>关于</span>
+    </a>
+    <a class="fab-menu__item ripple-surface" href="./styleguide.html" data-nav="styleguide">
+      <span class="fab-menu__icon material-symbols-outlined" aria-hidden="true">palette</span>
+      <span>设计规范</span>
+    </a>
+  </nav>
+  <button class="menu-fab ripple-surface" id="menuBtn" aria-label="打开快捷导航" aria-haspopup="true" aria-expanded="false" aria-controls="fabMenu">
+    <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+  </button>
+</body>
+</html>
